@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冥想App - 完整原型设计</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f7;
+            color: #1d1d1f;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .prototype-section {
+            background: white;
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .phone-mockup {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 40px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .status-bar {
+            height: 44px;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .app-content {
+            padding: 20px;
+            min-height: calc(100% - 44px - 83px);
+        }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 83px;
+            background: white;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+            background: currentColor;
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            mask-position: center;
+        }
+
+        .nav-icon.home {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/%3E%3C/svg%3E");
+        }
+
+        .nav-icon.meditate {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z'/%3E%3C/svg%3E");
+        }
+
+        .nav-icon.sleep {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-3.46-2.02-6.5-4.94-8.01C13.57 3.68 12.85 3 12 3z'/%3E%3C/svg%3E");
+        }
+
+        .nav-icon.profile {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E");
+        }
+
+        .welcome-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: #6c757d;
+        }
+
+        .meditation-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .meditation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-duration {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .category-item {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .category-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .category-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .play-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .play-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+        }
+
+        .breathing-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 40px auto;
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .feature-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .feature-description {
+            color: #6c757d;
+            line-height: 1.8;
+        }
+
+        .user-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            flex: 1;
+            margin: 10px;
+            min-width: 200px;
+        }
+
+        .flow-arrow {
+            font-size: 24px;
+            color: #667eea;
+            margin: 0 10px;
+        }
+
+        @media (max-width: 768px) {
+            .phone-mockup {
+                width: 100%;
+                max-width: 375px;
+                height: auto;
+                aspect-ratio: 9/19.5;
+            }
+            
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-flow {
+                flex-direction: column;
+            }
+            
+            .flow-arrow {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>冥想App</h1>
+            <p>完整的iOS App原型设计 - 产品规划与UI/UX设计</p>
+        </div>
+
+        <div class="prototype-section">
+            <h2 class="section-title">📱 核心页面原型</h2>
+            
+            <div class="phone-mockup">
+                <div class="phone-screen">
+                    <!-- 启动引导页 -->
+                    <div id="onboarding" class="app-content" style="display: none;">
+                        <div style="text-align: center; padding: 60px 20px;">
+                            <div style="width: 120px; height: 120px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 30px; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; font-size: 48px;">🧘</div>
+                            <h1 style="font-size: 32px; margin-bottom: 16px;">欢迎来到冥想</h1>
+                            <p style="font-size: 16px; color: #6c757d; margin-bottom: 40px;">开启你的内心平静之旅</p>
+                            <button style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 16px 40px; border-radius: 25px; font-size: 16px; font-weight: 600;">开始体验</button>
+                        </div>
+                    </div>
+
+                    <!-- 主页 -->
+                    <div id="home" class="app-content">
+                        <div class="welcome-header">
+                            <div class="welcome-title">早安，小明</div>
+                            <div class="welcome-subtitle">今天是你冥想的第 15 天</div>
+                        </div>
+
+                        <div class="meditation-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">🧘</div>
+                                <div>
+                                    <div class="card-title">今日推荐</div>
+                                    <div class="card-duration">10分钟 · 初级冥想</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 14px; color: #6c757d; margin-bottom: 12px;">开始你的晨间冥想练习，让身心充满活力</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="category-grid">
+                            <div class="category-item">
+                                <div class="category-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">🌅</div>
+                                <div style="font-weight: 600;">晨间冥想</div>
+                            </div>
+                            <div class="category-item">
+                                <div class="category-icon" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">😌</div>
+                                <div style="font-weight: 600;">压力释放</div>
+                            </div>
+                            <div class="category-item">
+                                <div class="category-icon" style="background: linear-gradient(135deg, #a8caba 0%, #5d4e75 100%);">🌙</div>
+                                <div style="font-weight: 600;">睡前冥想</div>
+                            </div>
+                            <div class="category-item">
+                                <div class="category-icon" style="background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);">💪</div>
+                                <div style="font-weight: 600;">专注力</div>
+                            </div>
+                        </div>
+
+                        <div class="meditation-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: white;">🎯</div>
+                                <div>
+                                    <div class="card-title">呼吸训练</div>
+                                    <div class="card-duration">5分钟 · 快速放松</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 14px; color: #6c757d;">跟随引导进行深呼吸练习</div>
+                        </div>
+                    </div>
+
+                    <!-- 冥想库页面 -->
+                    <div id="meditate" class="app-content" style="display: none;">
+                        <div style="margin-bottom: 20px;">
+                            <h2 style="font-size: 24px; margin-bottom: 16px;">冥想库</h2>
+                            <div style="position: relative;">
+                                <input type="text" placeholder="搜索冥想课程..." style="width: 100%; padding: 12px 16px 12px 40px; border: 1px solid #e5e5e5; border-radius: 25px; font-size: 14px;">
+                                <div style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #6c757d;">🔍</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px;">
+                                <button style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 20px; font-size: 12px; white-space: nowrap;">全部</button>
+                                <button style="background: white; color: #6c757d; border: 1px solid #e5e5e5; padding: 8px 16px; border-radius: 20px; font-size: 12px; white-space: nowrap;">初级</button>
+                                <button style="background: white; color: #6c757d; border: 1px solid #e5e5e5; padding: 8px 16px; border-radius: 20px; font-size: 12px; white-space: nowrap;">中级</button>
+                                <button style="background: white; color: #6c757d; border: 1px solid #e5e5e5; padding: 8px 16px; border-radius: 20px; font-size: 12px; white-space: nowrap;">高级</button>
+                                <button style="background: white; color: #6c757d; border: 1px solid #e5e5e5; padding: 8px 16px; border-radius: 20px; font-size: 12px; white-space: nowrap;">睡眠</button>
+                            </div>
+                        </div>
+
+                        <div class="meditation-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">🌱</div>
+                                <div>
+                                    <div class="card-title">初学者冥想指南</div>
+                                    <div class="card-duration">15分钟 · 初级</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 14px; color: #6c757d; margin-bottom: 12px;">适合冥想初学者的基础练习，学习正确的冥想姿势和呼吸方法</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 30%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="meditation-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: white;">🌸</div>
+                                <div>
+                                    <div class="card-title">正念冥想练习</div>
+                                    <div class="card-duration">20分钟 · 中级</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 14px; color: #6c757d; margin-bottom: 12px;">通过正念练习提升专注力和觉察力</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="meditation-card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); color: white;">🌙</div>
+                                <div>
+                                    <div class="card-title">深度睡眠冥想</div>
+                                    <div class="card-duration">25分钟 · 高级</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 14px; color: #6c757d; margin-bottom: 12px;">帮助你放松身心，进入深度睡眠状态</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 播放器页面 -->
+                    <div id="player" class="app-content" style="display: none;">
+                        <div style="text-align: center; padding: 40px 20px;">
+                            <div style="width: 200px; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; font-size: 64px;">🧘</div>
+                            <h2 style="font-size: 24px; margin-bottom: 8px;">晨间冥想</h2>
+                            <p style="color: #6c757d; margin-bottom: 30px;">10分钟 · 初级冥想</p>
+                            
+                            <div style="margin-bottom: 40px;">
+                                <div style="font-size: 48px; font-weight: 300; margin-bottom: 10px;">05:23</div>
+                                <div class="progress-bar" style="margin-bottom: 10px;">
+                                    <div class="progress-fill" style="width: 46%;"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6c757d;">
+                                    <span>02:37</span>
+                                    <span>10:00</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: center; gap: 20px; align-items: center;">
+                                <button style="background: none; border: none; font-size: 24px; color: #6c757d; cursor: pointer;">⏮</button>
+                                <button class="play-button" style="margin: 0;">⏸</button>
+                                <button style="background: none; border: none; font-size: 24px; color: #6c757d; cursor: pointer;">⏭</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 睡眠专区 -->
+                    <div id="sleep" class="app-content" style="display: none;">
+                        <div style="text-align: center; padding: 40px 20px;">
+                            <div style="width: 120px; height: 120px; background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); border-radius: 50%; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; font-size: 48px;">🌙</div>
+                            <h2 style="font-size: 28px; margin-bottom: 16px;">晚安时光</h2>
+                            <p style="color: #6c757d; margin-bottom: 40px;">让身心得到充分的休息</p>
+                        </div>
+
+                        <div class="meditation-card" style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); color: white;">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: rgba(255,255,255,0.2); color: white;">📚</div>
+                                <div>
+                                    <div class="card-title">睡前故事</div>
+                                    <div class="card-duration">15-30分钟</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 14px; opacity: 0.9;">温暖的睡前故事，帮助你放松入眠</div>
+                        </div>
+
+                        <div class="meditation-card" style="background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: white;">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: rgba(255,255,255,0.2); color: white;">🌊</div>
+                                <div>
+                                    <div class="card-title">自然音效</div>
+                                    <div class="card-duration">持续播放</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 14px; opacity: 0.9;">海浪、雨声、森林等自然声音</div>
+                        </div>
+
+                        <div class="breathing-circle"></div>
+                        <div style="text-align: center; color: #6c757d;">跟随圆圈呼吸，准备入睡</div>
+                    </div>
+
+                    <!-- 个人中心 -->
+                    <div id="profile" class="app-content" style="display: none;">
+                        <div style="text-align: center; padding: 40px 20px;">
+                            <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px;">👤</div>
+                            <h2 style="font-size: 24px; margin-bottom: 8px;">小明</h2>
+                            <p style="color: #6c757d;">冥想等级：静心者</p>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-number">15</div>
+                                <div class="stat-label">连续天数</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">120</div>
+                                <div class="stat-label">总分钟数</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">8</div>
+                                <div class="stat-label">完成课程</div>
+                            </div>
+                        </div>
+
+                        <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                            <h3 style="font-size: 18px; margin-bottom: 16px;">本周进度</h3>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span style="font-size: 14px; color: #6c757d;">一</span>
+                                <span style="font-size: 14px; color: #6c757d;">二</span>
+                                <span style="font-size: 14px; color: #6c757d;">三</span>
+                                <span style="font-size: 14px; color: #6c757d;">四</span>
+                                <span style="font-size: 14px; color: #6c757d;">五</span>
+                                <span style="font-size: 14px; color: #6c757d;">六</span>
+                                <span style="font-size: 14px; color: #6c757d;">日</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <div style="width: 24px; height: 24px; background: #667eea; border-radius: 50%;"></div>
+                                <div style="width: 24px; height: 24px; background: #667eea; border-radius: 50%;"></div>
+                                <div style="width: 24px; height: 24px; background: #667eea; border-radius: 50%;"></div>
+                                <div style="width: 24px; height: 24px; background: #e9ecef; border-radius: 50%;"></div>
+                                <div style="width: 24px; height: 24px; background: #667eea; border-radius: 50%;"></div>
+                                <div style="width: 24px; height: 24px; background: #667eea; border-radius: 50%;"></div>
+                                <div style="width: 24px; height: 24px; background: #667eea; border-radius: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <div style="background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e9ecef;">
+                                <span>提醒设置</span>
+                                <span style="color: #6c757d;">⏰</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e9ecef;">
+                                <span>偏好设置</span>
+                                <span style="color: #6c757d;">⚙️</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+                                <span>帮助与反馈</span>
+                                <span style="color: #6c757d;">❓</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bottom-nav">
+                        <div class="nav-item active" onclick="showPage('home')">
+                            <div class="nav-icon home"></div>
+                            <span style="font-size: 12px;">首页</span>
+                        </div>
+                        <div class="nav-item" onclick="showPage('meditate')">
+                            <div class="nav-icon meditate"></div>
+                            <span style="font-size: 12px;">冥想</span>
+                        </div>
+                        <div class="nav-item" onclick="showPage('sleep')">
+                            <div class="nav-icon sleep"></div>
+                            <span style="font-size: 12px;">睡眠</span>
+                        </div>
+                        <div class="nav-item" onclick="showPage('profile')">
+                            <div class="nav-icon profile"></div>
+                            <span style="font-size: 12px;">我的</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prototype-section">
+            <h2 class="section-title">🎯 用户流程设计</h2>
+            <div class="user-flow">
+                <div class="flow-step">
+                    <div style="font-size: 32px; margin-bottom: 10px;">📱</div>
+                    <h3>打开应用</h3>
+                    <p style="font-size: 14px; color: #6c757d;">启动App，进入引导页</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div style="font-size: 32px; margin-bottom: 10px;">🎯</div>
+                    <h3>选择目标</h3>
+                    <p style="font-size: 14px; color: #6c757d;">设定冥想目标</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div style="font-size: 32px; margin-bottom: 10px;">🧘</div>
+                    <h3>开始冥想</h3>
+                    <p style="font-size: 14px; color: #6c757d;">选择课程开始练习</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div style="font-size: 32px; margin-bottom: 10px;">📊</div>
+                    <h3>查看进度</h3>
+                    <p style="font-size: 14px; color: #6c757d;">跟踪冥想成果</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="prototype-section">
+            <h2 class="section-title">🎨 设计系统</h2>
+            <div class="feature-list">
+                <div class="feature-card">
+                    <h3 class="feature-title">色彩系统</h3>
+                    <div class="feature-description">
+                        <p><strong>主色调：</strong>渐变紫色 (#667eea → #764ba2)</p>
+                        <p><strong>辅助色：</strong>温暖橙色、自然绿色</p>
+                        <p><strong>中性色：</strong>深灰 (#1d1d1f)、浅灰 (#6c757d)</p>
+                        <p><strong>背景色：</strong>浅灰 (#f5f5f7)、白色</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">字体系统</h3>
+                    <div class="feature-description">
+                        <p><strong>标题：</strong>28-32px，粗体 (700)</p>
+                        <p><strong>正文：</strong>16px，常规 (400)</p>
+                        <p><strong>辅助文字：</strong>14px，浅灰</p>
+                        <p><strong>标签文字：</strong>12px，小字号</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">组件规范</h3>
+                    <div class="feature-description">
+                        <p><strong>卡片：</strong>圆角 16-20px，阴影 0 8px 25px</p>
+                        <p><strong>按钮：</strong>圆角 25px，渐变背景</p>
+                        <p><strong>输入框：</strong>圆角 25px，边框 1px</p>
+                        <p><strong>进度条：</strong>高度 6px，圆角 3px</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">交互原则</h3>
+                    <div class="feature-description">
+                        <p><strong>简洁性：</strong>减少认知负担</p>
+                        <p><strong>一致性：</strong>保持设计统一</p>
+                        <p><strong>反馈性：</strong>及时响应用户操作</p>
+                        <p><strong>可访问性：</strong>支持无障碍操作</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prototype-section">
+            <h2 class="section-title">✨ 核心功能特色</h2>
+            <div class="feature-list">
+                <div class="feature-card">
+                    <h3 class="feature-title">🎯 个性化推荐</h3>
+                    <div class="feature-description">
+                        基于用户的冥想历史、偏好设置和时间习惯，智能推荐最适合的冥想课程。支持根据心情、目标和可用时间进行个性化匹配。
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">📊 进度追踪</h3>
+                    <div class="feature-description">
+                        详细的冥想数据统计，包括连续天数、总时长、完成课程数等。可视化展示冥想习惯养成过程，激励用户坚持练习。
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">🌙 睡眠专区</h3>
+                    <div class="feature-description">
+                        专门的睡前冥想内容，包括睡前故事、自然音效和呼吸练习。深色主题设计，帮助用户更好地准备入睡。
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">🧘 呼吸训练</h3>
+                    <div class="feature-description">
+                        交互式呼吸指导，通过动画圆圈引导用户进行深呼吸练习。支持自定义呼吸节奏，适合快速放松和压力缓解。
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">🏆 成就系统</h3>
+                    <div class="feature-description">
+                        丰富的成就徽章和等级系统，通过完成冥想目标获得奖励。增加用户粘性和使用乐趣，鼓励持续练习。
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">⏰ 智能提醒</h3>
+                    <div class="feature-description">
+                        灵活的冥想提醒设置，支持自定义提醒时间和频率。智能学习用户习惯，在最合适的时间发送提醒通知。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="prototype-section">
+            <h2 class="section-title">🚀 技术实现方案</h2>
+            <div class="feature-list">
+                <div class="feature-card">
+                    <h3 class="feature-title">前端技术</h3>
+                    <div class="feature-description">
+                        <p><strong>框架：</strong>React Native (跨平台开发)</p>
+                        <p><strong>状态管理：</strong>Redux + Redux Toolkit</p>
+                        <p><strong>UI组件：</strong>React Native Elements</p>
+                        <p><strong>动画：</strong>React Native Reanimated</p>
+                        <p><strong>音频：</strong>React Native Sound</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">后端技术</h3>
+                    <div class="feature-description">
+                        <p><strong>服务器：</strong>Node.js + Express</p>
+                        <p><strong>数据库：</strong>MongoDB (用户数据)</p>
+                        <p><strong>认证：</strong>JWT Token</p>
+                        <p><strong>文件存储：</strong>AWS S3 (音频文件)</p>
+                        <p><strong>推送：</strong>Firebase Cloud Messaging</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h3 class="feature-title">第三方服务</h3>
+                    <div class="feature-description">
+                        <p><strong>音频CDN：</strong>CloudFlare (全球加速)</p>
+                        <p><strong>数据分析：</strong>Firebase Analytics</p>
+                        <p><strong>崩溃监控：</strong>Crashlytics</p>
+                        <p><strong>应用内购买：</strong>Apple IAP</p>
+                        <p><strong>订阅管理：</strong>RevenueCat</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            // 隐藏所有页面
+            const pages = document.querySelectorAll('.app-content');
+            pages.forEach(page => page.style.display = 'none');
+            
+            // 显示目标页面
+            document.getElementById(pageId).style.display = 'block';
+            
+            // 更新导航状态
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        // 添加一些交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为卡片添加点击效果
+            const cards = document.querySelectorAll('.meditation-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // 模拟跳转到播放器页面
+                    showPage('player');
+                });
+            });
+
+            // 为播放按钮添加效果
+            const playButton = document.querySelector('.play-button');
+            if (playButton) {
+                playButton.addEventListener('click', function() {
+                    this.innerHTML = this.innerHTML === '▶' ? '⏸' : '▶';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
